@@ -122,9 +122,9 @@ def test_write_state_passes_json_options_through(tmp_path):
 def test_write_state_mode_is_applied_and_default_follows_the_umask(tmp_path):
     old = os.umask(0o027)
     try:
-        plain = tmp_path / "plain.json"
-        feeds.write_state(str(plain), {})
-        assert plain.stat().st_mode & 0o777 == 0o640
+        state_path = tmp_path / "state.json"
+        feeds.write_state(str(state_path), {})
+        assert state_path.stat().st_mode & 0o777 == 0o640
         private = tmp_path / "private.json"
         feeds.write_state(str(private), {}, mode=0o600)
         assert private.stat().st_mode & 0o777 == 0o600
@@ -136,29 +136,29 @@ def test_write_state_mode_is_applied_and_default_follows_the_umask(tmp_path):
 
 
 def test_write_state_never_writes_through_a_planted_link(tmp_path):
-    victim = tmp_path / "victim.txt"
-    victim.write_text("untouched\n")
+    target_file = tmp_path / "target_file.txt"
+    target_file.write_text("untouched\n")
     for name in ("state.json.tmp", ".state.json.tmp"):
-        os.symlink(str(victim), str(tmp_path / name))
+        os.symlink(str(target_file), str(tmp_path / name))
     feeds.write_state(str(tmp_path / "state.json"), {"ok": 1})
-    assert victim.read_text() == "untouched\n"
+    assert target_file.read_text() == "untouched\n"
     assert json.loads((tmp_path / "state.json").read_text()) == {"ok": 1}
 
 
 def test_write_state_replaces_a_symlinked_target_instead_of_following_it(tmp_path):
-    victim = tmp_path / "victim.txt"
-    victim.write_text("untouched\n")
+    target_file = tmp_path / "target_file.txt"
+    target_file.write_text("untouched\n")
     link = tmp_path / "state.json"
-    os.symlink(str(victim), str(link))
+    os.symlink(str(target_file), str(link))
     feeds.write_state(str(link), {"ok": 1})
-    assert victim.read_text() == "untouched\n"
+    assert target_file.read_text() == "untouched\n"
     assert not link.is_symlink()
 
 
-def test_write_state_takes_a_bare_file_name(tmp_path, monkeypatch):
+def test_write_state_in_the_current_folder(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    feeds.write_state("bare.json", {"a": 1})
-    assert [p.name for p in tmp_path.iterdir()] == ["bare.json"]
+    feeds.write_state("here.json", {"a": 1})
+    assert [p.name for p in tmp_path.iterdir()] == ["here.json"]
 
 
 # ---------------------------------------------------------------- read_feed
