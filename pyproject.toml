@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "honest-monitoring"
+version = "0.1.0"
+description = "Verdict rules and atomic feed files for monitors that never show a failed read as healthy"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+authors = [{ name = "A M Monjur Hassan" }]
+
+[tool.setuptools]
+packages = ["honest_monitoring"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
